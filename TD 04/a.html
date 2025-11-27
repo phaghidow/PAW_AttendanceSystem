@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Système de Présence – TD04</title>
+
+    <link rel="stylesheet" href="a.css">
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+</head>
+
+<body>
+
+<header>
+    <h1>📘 Système de Gestion des Présences</h1>
+</header>
+
+<main>
+
+    <!-- ===================== FORMULAIRE ===================== -->
+    <section id="form-section" class="card">
+        <h2>➕ Ajouter un Étudiant</h2>
+
+        <form id="studentForm" novalidate>
+
+            <label>ID Étudiant :</label>
+            <input type="text" id="studentId" required>
+            <span class="error" id="idError"></span>
+
+            <label>Nom :</label>
+            <input type="text" id="lastName" required>
+            <span class="error" id="lastError"></span>
+
+            <label>Prénom :</label>
+            <input type="text" id="firstName" required>
+            <span class="error" id="firstError"></span>
+
+            <label>Email :</label>
+            <input type="email" id="email" required>
+            <span class="error" id="emailError"></span>
+
+            <button type="submit" class="btn">Ajouter</button>
+        </form>
+    </section>
+
+    <!-- ===================== TABLEAU ===================== -->
+    <section id="attendance-section" class="card">
+        <h2>📋 Tableau de Présence</h2>
+
+        <table id="attendanceTable">
+            <tr>
+                <th rowspan="2">ID</th>
+                <th rowspan="2">Nom</th>
+                <th rowspan="2">Prénom</th>
+                <th colspan="12">Séances</th>
+                <th rowspan="2">Absences</th>
+                <th rowspan="2">Participation</th>
+                <th rowspan="2">Message</th>
+            </tr>
+
+            <tr>
+                <th>P</th><th>Pa</th>
+                <th>P</th><th>Pa</th>
+                <th>P</th><th>Pa</th>
+                <th>P</th><th>Pa</th>
+                <th>P</th><th>Pa</th>
+                <th>P</th><th>Pa</th>
+            </tr>
+
+            <tr class="student-row">
+                <td>1</td><td>Ali</td><td>Karim</td>
+
+                <td><input type="checkbox" class="P"></td><td><input type="checkbox" class="Pa"></td>
+                <td><input type="checkbox" class="P"></td><td><input type="checkbox" class="Pa"></td>
+                <td><input type="checkbox" class="P"></td><td><input type="checkbox" class="Pa"></td>
+                <td><input type="checkbox" class="P"></td><td><input type="checkbox" class="Pa"></td>
+                <td><input type="checkbox" class="P"></td><td><input type="checkbox" class="Pa"></td>
+                <td><input type="checkbox" class="P"></td><td><input type="checkbox" class="Pa"></td>
+
+                <td class="absences">0 Abs</td>
+                <td class="participation">0 Par</td>
+                <td class="message">—</td>
+            </tr>
+        </table>
+
+        <button id="showReportBtn" class="btn report-btn">📊 Afficher le rapport</button>
+    </section>
+
+    <!-- ===================== RAPPORT ===================== -->
+    <section id="reportSection" class="card hidden">
+        <h2>📈 Rapport des Présences</h2>
+
+        <div id="report-data">
+            <p><strong>Total étudiants :</strong> <span id="totalStudents"></span></p>
+            <p><strong>Présents :</strong> <span id="presentCount"></span></p>
+            <p><strong>Participants :</strong> <span id="participantCount"></span></p>
+        </div>
+
+        <canvas id="reportChart" width="420" height="230"></canvas>
+    </section>
+
+</main>
+
+<!-- Message toast -->
+<div id="toast" class="toast">Étudiant ajouté avec succès !</div>
+
+<footer>
+    <p>© 2025 – Projet Étudiant | Développé par Moncef</p>
+</footer>
+
+<script src="a.js"></script>
+
+</body>
+</html>

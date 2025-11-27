@@ -1,0 +1,8 @@
+Exercise 3
+1. Modify the Add Student form so that when the Submit button is clicked, the new 
+student’s data is automatically added to the attendance table without reloading the 
+page.
+2. Include a confirmation message after the student is successfully added.
+3. Ensure that new entries follow the same structure as existing table rows.
+
+
