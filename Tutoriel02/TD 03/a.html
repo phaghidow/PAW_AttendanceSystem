@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Système de Présence Étudiants</title>
+  <link rel="stylesheet" href="a.css" />
+</head>
+<body>
+  <header>
+    <h1>🎓 Système de Gestion de Présence</h1>
+  </header>
+
+  <main>
+    <!-- ===== TABLEAU DE PRÉSENCE ===== -->
+    <section id="attendance-section">
+      <table id="attendanceTable">
+        <caption>📋 Tableau de Présence des Étudiants</caption>
+        <tr>
+          <th rowspan="2">ID</th>
+          <th rowspan="2">Nom</th>
+          <th rowspan="2">Prénom</th>
+          <th colspan="2">S1</th>
+          <th colspan="2">S2</th>
+          <th colspan="2">S3</th>
+          <th colspan="2">S4</th>
+          <th colspan="2">S5</th>
+          <th colspan="2">S6</th>
+          <th rowspan="2">Absences</th>
+          <th rowspan="2">Participation</th>
+          <th rowspan="2">Message</th>
+        </tr>
+        <tr>
+          <th>P</th><th>Pa</th>
+          <th>P</th><th>Pa</th>
+          <th>P</th><th>Pa</th>
+          <th>P</th><th>Pa</th>
+          <th>P</th><th>Pa</th>
+          <th>P</th><th>Pa</th>
+        </tr>
+      </table>
+    </section>
+
+    <!-- ===== FORMULAIRE AJOUT ÉTUDIANT ===== -->
+    <section id="form-section">
+      <form id="studentForm" novalidate>
+        <h2>➕ Ajouter un Étudiant</h2>
+
+        <label for="studentId">ID Étudiant :</label>
+        <input type="text" id="studentId" name="studentId" required />
+        <div class="error" id="idError"></div>
+
+        <label for="lastName">Nom :</label>
+        <input type="text" id="lastName" name="lastName" required />
+        <div class="error" id="lastError"></div>
+
+        <label for="firstName">Prénom :</label>
+        <input type="text" id="firstName" name="firstName" required />
+        <div class="error" id="firstError"></div>
+
+        <label for="email">Email :</label>
+        <input type="email" id="email" name="email" required />
+        <div class="error" id="emailError"></div>
+
+        <button type="submit" class="btn">Ajouter</button>
+      </form>
+    </section>
+  </main>
+
+  <!-- Message de confirmation -->
+  <div id="toast" class="toast">✅ Étudiant ajouté avec succès !</div>
+
+  <footer>
+    <p>© 2025 - Projet Étudiant | Développé avec ❤️ par Moncef</p>
+  </footer>
+
+  <script src="a.js"></script>
+</body>
+</html>

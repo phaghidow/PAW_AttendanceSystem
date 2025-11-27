@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Attendance</title>
+    <style>
+        table {
+            border-collapse: collapse;
+            width: 80%;
+            margin: 20px auto;
+            font-family: Arial, sans-serif;
+        }
+        th, td {
+            border: 1px solid #333;
+            padding: 8px 12px;
+            text-align: center;
+        }
+        th {
+            background-color: #f2f2f2;
+        }
+        caption {
+            caption-side: top;
+            font-weight: bold;
+            margin-bottom: 10px;
+            font-size: 18px;
+        }
+    </style>
+</head>
+<body>
+    <table>
+        <caption>Student Attendance Table</caption>
+        <tr>
+            <th rowspan="2">Student ID</th>
+            <th rowspan="2">Last Name</th>
+            <th rowspan="2">First Name</th>
+            <th rowspan="2">Course</th>
+            <th colspan="2">Session Date</th>
+        </tr>
+        <tr>
+            <th>Present</th>
+            <th>Participated</th>
+        </tr>
+        <tr>
+            <td>001</td>
+            <td>Smith</td>
+            <td>John</td>
+            <td>Web Development</td>
+            <td>✔️</td>
+            <td>✔️</td>
+        </tr>
+        <tr>
+            <td>002</td>
+            <td>Doe</td>
+            <td>Jane</td>
+            <td>Database Systems</td>
+            <td>✔️</td>
+            <td>❌</td>
+        </tr>
+    </table>
+</body>
+</html>
