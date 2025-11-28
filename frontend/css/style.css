@@ -1,0 +1,297 @@
+/* ==========================
+   STYLE GLOBAL
+========================== */
+body {
+    font-family: 'Segoe UI', Tahoma, sans-serif;
+    background: #f8fafc;
+    color: #333;
+    margin: 0;
+    padding: 0;
+}
+
+header {
+    background: linear-gradient(135deg, #0078d7, #00a8ff);
+    color: white;
+    text-align: center;
+    padding: 20px 0;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* ==========================
+   CARD
+========================== */
+.card {
+    width: 90%;
+    max-width: 900px;
+    margin: 30px auto;
+    background: white;
+    padding: 25px 30px;
+    border-radius: 12px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+/* ==========================
+   FORMULAIRE
+========================== */
+form h2 {
+    text-align: center;
+    color: #0078d7;
+}
+
+label {
+    display: block;
+    margin-top: 12px;
+    font-weight: 600;
+}
+
+input, select {
+    width: 100%;
+    padding: 8px;
+    margin-top: 6px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    transition: 0.3s;
+}
+
+input:focus, select:focus {
+    border-color: #0078d7;
+    box-shadow: 0 0 5px rgba(0,120,215,0.3);
+}
+
+/* ==========================
+   BOUTONS
+========================== */
+button, .btn {
+    display: inline-block;
+    padding: 10px 15px;
+    background: #0078d7;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: 0.3s;
+    text-decoration: none;
+    text-align: center;
+}
+
+button:hover, .btn:hover {
+    background: #005bb5;
+}
+
+/* ==========================
+   TABLEAU
+========================== */
+table {
+    border-collapse: collapse;
+    width: 100%;
+    margin-top: 20px;
+    text-align: center;
+}
+
+th {
+    background-color: #0078d7;
+    color: white;
+    padding: 10px;
+    border: 1px solid #ddd;
+}
+
+td {
+    padding: 10px;
+    border: 1px solid #ddd;
+}
+
+tr:nth-child(even) {
+    background: #f9f9f9;
+}
+
+/* ==========================
+   HOVER + HIGHLIGHT
+========================== */
+tr.student-row {
+    transition: background 0.3s;
+    cursor: pointer;
+}
+
+tr.student-row:hover {
+    background-color: #e7f3ff !important;
+}
+
+/* ==========================
+   TOAST
+========================== */
+.toast {
+    visibility: hidden;
+    min-width: 260px;
+    background-color: #4BB543;
+    color: white;
+    text-align: center;
+    border-radius: 8px;
+    padding: 14px;
+    position: fixed;
+    left: 50%;
+    bottom: 30px;
+    transform: translateX(-50%);
+    z-index: 10;
+    opacity: 0;
+    transition: opacity 0.4s, bottom 0.4s;
+    font-weight: 600;
+}
+
+.toast.show {
+    visibility: visible;
+    opacity: 1;
+    bottom: 50px;
+}
+
+/* ==========================
+   LOADING
+========================== */
+.loading {
+    text-align: center;
+    padding: 20px;
+    color: #0078d7;
+    font-weight: bold;
+}
+
+/* ==========================
+   STATUS COLORS
+========================== */
+.status-cell.present {
+    color: #28a745;
+    font-weight: bold;
+}
+
+.status-cell.absent {
+    color: #dc3545;
+    font-weight: bold;
+}
+
+.status-cell.late {
+    color: #ffc107;
+    font-weight: bold;
+}
+
+/* ==========================
+   BUTTON VARIANTS
+========================== */
+.btn-success {
+    background: #28a745;
+}
+
+.btn-success:hover {
+    background: #218838;
+}
+
+.btn-danger {
+    background: #dc3545;
+}
+
+.btn-danger:hover {
+    background: #c82333;
+}
+
+/* ==========================
+   NAVIGATION
+========================== */
+.navbar {
+    background: linear-gradient(135deg, #0078d7, #00a8ff);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.navbar-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0 20px;
+}
+
+.navbar-brand a {
+    color: white;
+    text-decoration: none;
+    font-size: 1.5em;
+    font-weight: bold;
+}
+
+.logo {
+    color: #ffeb3b;
+}
+
+.navbar-menu {
+    list-style: none;
+    display: flex;
+    margin: 0;
+    padding: 0;
+}
+
+.navbar-menu li {
+    margin: 0 15px;
+}
+
+.navbar-menu a {
+    color: white;
+    text-decoration: none;
+    padding: 15px 10px;
+    display: block;
+    transition: background 0.3s;
+}
+
+.navbar-menu a:hover,
+.navbar-menu a.active {
+    background: rgba(255,255,255,0.2);
+    border-radius: 4px;
+}
+
+.navbar-toggle {
+    display: none;
+    flex-direction: column;
+    cursor: pointer;
+}
+
+.navbar-toggle span {
+    width: 25px;
+    height: 3px;
+    background: white;
+    margin: 3px 0;
+    transition: 0.3s;
+}
+
+/* ==========================
+   RESPONSIVE
+========================== */
+@media (max-width: 768px){
+    table, th, td { font-size: 14px; }
+    .card { padding: 20px; }
+
+    .navbar-menu {
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        background: linear-gradient(135deg, #0078d7, #00a8ff);
+        flex-direction: column;
+        display: none;
+    }
+
+    .navbar-menu.active {
+        display: flex;
+    }
+
+    .navbar-menu li {
+        margin: 0;
+        width: 100%;
+    }
+
+    .navbar-menu a {
+        padding: 15px 20px;
+    }
+
+    .navbar-toggle {
+        display: flex;
+    }
+}

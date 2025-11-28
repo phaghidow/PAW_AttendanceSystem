@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Résumé des présences — Professeur</title>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        h2 { text-align: center; color: #0078d7; margin: 20px 0; }
+        h3 { margin: 15px 0; color: #333; }
+        .card { 
+            width: 90%; max-width: 900px; 
+            margin: 20px auto; 
+            background: white; 
+            padding: 25px; 
+            border-radius: 12px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1); 
+        }
+        table { border-collapse: collapse; width: 100%; margin-bottom: 20px; }
+        th, td { border: 1px solid #333; padding: 10px; text-align: center; }
+        th { background-color: #0078d7; color: white; }
+        tr:nth-child(even) { background: #f9f9f9; }
+        @media (max-width: 600px) {
+            table, th, td { font-size: 12px; }
+        }
+    </style>
+</head>
+<body>
+<?php include '../includes/navbar.php'; ?>
+
+<div class="card">
+    <h2>Résumé des présences</h2>
+    <div id="loading" class="loading">Chargement du résumé...</div>
+    <div id="summary-content" style="display:none;">
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="../js/main.js"></script>
+<script>
+$(document).ready(function() {
+    // Load attendance summary via AJAX
+    ajaxGet('../backend/get_attendance_summary.php', {}, function(data) {
+        $('#loading').hide();
+        $('#summary-content').show();
+        let html = '';
+
+        if (data.length === 0) {
+            html = '<p>Aucune présence enregistrée pour le moment.</p>';
+        } else {
+            data.forEach(courseGroup => {
+                html += `<h3>Cours : ${courseGroup.course} — Groupe : ${courseGroup.group}</h3>`;
+                html += '<table><thead><tr><th>Date</th><th>Étudiant</th><th>Statut</th></tr></thead><tbody>';
+
+                Object.keys(courseGroup.dates).forEach(date => {
+                    courseGroup.dates[date].forEach(record => {
+                        const statusClass = record.status === 'present' ? 'present' : (record.status === 'absent' ? 'absent' : 'late');
+                        html += `<tr>
+                            <td>${date.replace('attendance_', '')}</td>
+                            <td>${record.student_id}</td>
+                            <td class="status-cell ${statusClass}">${record.status}</td>
+                        </tr>`;
+                    });
+                });
+
+                html += '</tbody></table>';
+            });
+        }
+
+        $('#summary-content').html(html);
+    });
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,5 @@
+[
+    {"student_id":"S001","status":"present"},
+    {"student_id":"S002","status":"absent"},
+    {"student_id":"S003","status":"present"}
+]

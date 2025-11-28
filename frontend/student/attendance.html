@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Présence Étudiant</title>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <style>
+        body { font-family: Arial; }
+        .card {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        select {
+            padding: 10px;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; }
+        th, td { padding: 10px; border-bottom: 1px solid #ddd; }
+        .present { color: green; font-weight: bold; }
+        .absent { color: red; font-weight: bold; }
+        .justify { color: orange; font-weight: bold; }
+        .justifyBtn { margin-left: 10px; padding: 5px 10px; cursor: pointer; border: 1px solid #ddd; background-color: #f0f0f0; border-radius: 4px; }
+    </style>
+</head>
+
+<body>
+<?php include '../includes/navbar.php'; ?>
+
+<div class="card">
+    <div class="quick-links" style="margin-bottom: 20px;">
+        <a href="home.html" class="btn btn-secondary">← Retour à l'accueil</a>
+        <a href="justify.html" class="btn btn-info">Justifier une absence</a>
+    </div>
+    <h3>Choisir un cours</h3>
+
+    <select id="course_select">
+        <option value="">-- Sélectionner un cours --</option>
+    </select>
+</div>
+
+<div id="session_result"></div>
+
+<div id="justifyModal" 
+     style="display:none; position:fixed; top:0; left:0; right:0; bottom:0;
+            background:rgba(0,0,0,0.7); padding-top:100px; z-index: 1000;">
+
+    <div style="background:#fff; width:400px; margin:auto; padding:20px; border-radius:10px;">
+        <h3>Justifier une absence</h3>
+
+        <form id="justifyForm" enctype="multipart/form-data">
+            <input type="hidden" id="just_date" name="date">
+            <input type="hidden" id="just_course" name="course_id">
+
+            <label>Motif :</label><br>
+            <textarea name="reason" required style="width:100%; height:80px; margin-bottom: 15px;"></textarea><br>
+
+            <label>Fichier justificatif :</label><br>
+            <input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png" required style="margin-bottom: 20px;"><br>
+
+            <button type="submit" style="padding: 8px 15px; background-color: #4CAF50; color: white; border: none; border-radius: 4px; cursor: pointer;">Envoyer</button>
+            <button type="button" id="closeModal" style="padding: 8px 15px; background-color: #f44336; color: white; border: none; border-radius: 4px; cursor: pointer;">Annuler</button>
+        </form>
+    </div>
+</div>
+
+<script>
+$(document).ready(function () {
+
+    // 1️⃣ Charger la liste des cours de l'étudiant
+    $.ajax({
+        url: "../../backend/student/get_courses.php",
+        method: "GET",
+        dataType: "json",
+        success: function(courses) {
+            courses.forEach(function(c) {
+                $("#course_select").append(
+                    `<option value="${c.id}">${c.name} (Groupe ${c.group})</option>`
+                );
+            });
+        }
+    });
+
+    // 2️⃣ Quand il choisit un cours → récupérer les séances
+    $("#course_select").change(function() {
+        let course_id = $(this).val();
+        if (!course_id) {
+            $("#session_result").empty();
+            return;
+        }
+
+        $.ajax({
+            url: "../../backend/student/get_attendance.php",
+            method: "GET",
+            data: { course_id: course_id },
+            dataType: "json",
+            success: function(rows) {
+
+                let html = `
+                    <div class='card'>
+                        <h3>Mes présences</h3>
+                        <table>
+                            <tr>
+                                <th>Date</th>
+                                <th>Statut</th>
+                            </tr>
+                `;
+
+                rows.forEach(function(r) {
+                    let statusText = "";
+
+                    if (r.status === "present") {
+                        statusText = "<span class='present'>Présent</span>";
+                    } else if (r.status === "absent") {
+                        // Statut Absent + Bouton Justifier (ouvre le modal)
+                        statusText = `
+                            <span class='absent'>Absent</span>
+                            <button class="justifyBtn" data-date="${r.date}" data-course="${course_id}">
+                                Justifier
+                            </button>
+                        `;
+                    } else {
+                        // Statut En attente de validation (justifié)
+                        statusText = "<span class='justify'>En attente validation</span>";
+                    }
+
+                    html += `
+                        <tr>
+                            <td>${r.date}</td>
+                            <td>${statusText}</td>
+                        </tr>
+                    `;
+                });
+
+                html += `</table></div>`;
+
+                $("#session_result").html(html);
+            }
+        });
+    });
+
+    // 3️⃣ Ouvrir un pop-up de justification
+    $(document).on("click", ".justifyBtn", function () {
+        let date = $(this).data("date");
+        let course = $(this).data("course");
+
+        // Remplir les champs cachés du formulaire avec les données de la séance
+        $("#just_date").val(date);
+        $("#just_course").val(course);
+
+        // Réinitialiser le formulaire
+        $("#justifyForm").trigger('reset');
+
+        // Afficher le modal
+        $("#justifyModal").show();
+    });
+
+    // 4️⃣ Fermer le pop-up
+    $("#closeModal").click(function() {
+        $("#justifyModal").hide();
+    });
+
+    // 5️⃣ Soumission du formulaire de justification
+    $("#justifyForm").submit(function(e) {
+        e.preventDefault();
+
+        let formData = new FormData(this);
+
+        // Assurez-vous que l'URL est correcte (votre code précédent utilisait "../../backend/justifications.php",
+        // mais le code actuel utilise "../../backend/student/submit_justification.php". Je garde ce dernier.)
+        $.ajax({
+            url: "../../backend/student/submit_justification.php",
+            method: "POST",
+            data: formData,
+            contentType: false,
+            processData: false,
+            success: function(msg) {
+                alert(msg);
+                $("#justifyModal").hide();
+                // Recharger les données pour mettre à jour le statut dans le tableau
+                $("#course_select").trigger('change'); 
+            },
+            error: function() {
+                alert("Erreur lors de l'envoi de la justification.");
+            }
+        });
+    });
+});
+</script>
+
+</body>
+</html>

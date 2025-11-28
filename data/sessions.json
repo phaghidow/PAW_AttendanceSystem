@@ -1,0 +1,4 @@
+[
+    {"id":"S001_CS101_2025-11-27","course":"CS101","group":"G1","date":"2025-11-27","status":"open"},
+    {"id":"S002_CS102_2025-11-28","course":"CS102","group":"G1","date":"2025-11-28","status":"closed"}
+]

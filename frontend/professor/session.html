@@ -1,0 +1,160 @@
+<header>
+    <h1>Marquer la présence — Professeur</h1>
+</header>
+
+<div class="card">
+<h2>Session : <?= htmlspecialchars($current_session['id'] ?? '') ?> — Cours : <?= htmlspecialchars($course_id) ?> — Groupe : <?= htmlspecialchars($group) ?></h2>
+
+<form id="attendanceForm" action="../../backend/take_attendance.php" method="POST">
+    <input type="hidden" name="course_id" value="<?= htmlspecialchars($course_id) ?>">
+    <input type="hidden" name="group" value="<?= htmlspecialchars($group) ?>">
+    <input type="hidden" name="session_id" value="<?= htmlspecialchars($session_id) ?>">
+
+    <table>
+        <tr>
+            <th>Nom</th>
+            <th>Présent</th>
+            <th>Absent</th>
+        </tr>
+        <?php foreach($students as $s): ?>
+        <tr>
+            <td><?= htmlspecialchars($s['name']) ?></td>
+            <td><input type="radio" name="status[<?= $s['id'] ?>]" value="present" required></td>
+            <td><input type="radio" name="status[<?= $s['id'] ?>]" value="absent" required></td>
+        </tr>
+        <?php endforeach; ?>
+    </table>
+
+    <button type="submit">Enregistrer la présence</button>
+</form>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+$(document).ready(function() {
+    $('#attendanceForm').on('submit', function(e) {
+        e.preventDefault();
+        const formData = $(this).serialize();
+        $.post($(this).attr('action'), formData, function(response){
+            $('#toast').text(response).addClass('show');
+            setTimeout(()=>$('#toast').removeClass('show'), 3000);
+        });
+    });
+});
+</script>
+=======
+<body>
+<?php include '../includes/navbar.php'; ?>
+
+<div class="card">
+    <div class="quick-links">
+        <a href="home.html" class="btn btn-secondary">← Retour à l'accueil</a>
+        <a href="summary.html" class="btn btn-info">Voir résumé des présences</a>
+    </div>
+    <h2 id="session-title">Session — Cours : <span id="course-id"></span> — Groupe : <span id="group-id"></span></h2>
+
+    <div id="loading" class="loading">Chargement des étudiants...</div>
+    <form id="attendanceForm" style="display:none;">
+        <input type="hidden" name="course_id" id="course-input">
+        <input type="hidden" name="group" id="group-input">
+        <input type="hidden" name="session_id" id="session-input">
+
+        <table id="attendance-table">
+            <thead>
+                <tr>
+                    <th>Nom</th>
+                    <th>Présent</th>
+                    <th>Absent</th>
+                    <th>Retard</th>
+                    <th>Statut</th>
+                </tr>
+            </thead>
+            <tbody id="students-tbody">
+            </tbody>
+        </table>
+
+        <button type="submit" class="btn btn-success">Enregistrer la présence</button>
+    </form>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="../js/main.js"></script>
+<script>
+$(document).ready(function() {
+    const urlParams = new URLSearchParams(window.location.search);
+    const course_id = urlParams.get('course');
+    const group = urlParams.get('group');
+
+    if (!course_id || !group) {
+        showToast('Paramètres manquants', false);
+        return;
+    }
+
+    $('#course-id').text(course_id);
+    $('#group-id').text(group);
+    $('#course-input').val(course_id);
+    $('#group-input').val(group);
+
+    // Create or get session
+    ajaxPost('../backend/manage_sessions.php', {action: 'create', course: course_id, group: group}, function(response) {
+        if (response.status === 'success') {
+            $('#session-input').val(response.session_id || response.id);
+            loadStudents();
+        } else {
+            showToast('Erreur création session', false);
+        }
+    });
+
+    function loadStudents() {
+        ajaxGet('../backend/get_students.php', {course_id: course_id, group: group}, function(data) {
+            $('#loading').hide();
+            $('#attendanceForm').show();
+            let html = '';
+            data.forEach(student => {
+                html += `<tr data-student-id="${student.id}">
+                    <td>${student.name}</td>
+                    <td><input type="radio" name="status[${student.id}]" value="present" class="status-radio"></td>
+                    <td><input type="radio" name="status[${student.id}]" value="absent" class="status-radio"></td>
+                    <td><input type="radio" name="status[${student.id}]" value="late" class="status-radio"></td>
+                    <td class="status-cell">-</td>
+                </tr>`;
+            });
+            $('#students-tbody').html(html);
+
+            // Auto-save on change
+            $('.status-radio').on('change', function() {
+                const studentId = $(this).closest('tr').data('student-id');
+                const status = $(this).val();
+                updateStatus(studentId, status);
+                saveAttendance();
+            });
+        });
+    }
+
+    function updateStatus(studentId, status) {
+        const statusCell = $(`tr[data-student-id="${studentId}"] .status-cell`);
+        statusCell.removeClass('present absent late');
+        if (status === 'present') {
+            statusCell.addClass('present').text('Présent');
+        } else if (status === 'absent') {
+            statusCell.addClass('absent').text('Absent');
+        } else if (status === 'late') {
+            statusCell.addClass('late').text('Retard');
+        }
+    }
+
+    function saveAttendance() {
+        const formData = $('#attendanceForm').serialize();
+        ajaxPost('../backend/take_attendance.php', formData, function(response) {
+            showToast('Sauvegardé');
+        });
+    }
+
+    $('#attendanceForm').on('submit', function(e) {
+        e.preventDefault();
+        saveAttendance();
+    });
+});
+</script>

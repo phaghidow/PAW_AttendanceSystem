@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Bienvenue — PAW Attendance System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            background: linear-gradient(135deg, #0078d7, #00a8ff);
+            margin: 0;
+            padding: 0;
+            color: white;
+            min-height: 100vh;
+        }
+        .welcome-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+        .welcome-header {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        .welcome-header h1 {
+            font-size: 3em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .welcome-header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+        .feature-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+        .feature-card .icon {
+            font-size: 3em;
+            margin-bottom: 20px;
+            display: block;
+        }
+        .feature-card h3 {
+            font-size: 1.5em;
+            margin-bottom: 15px;
+        }
+        .feature-card p {
+            opacity: 0.9;
+            line-height: 1.6;
+        }
+        .user-roles {
+            margin-bottom: 50px;
+        }
+        .user-roles h2 {
+            text-align: center;
+            font-size: 2.5em;
+            margin-bottom: 40px;
+        }
+        .roles-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+        }
+        .role-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 25px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .role-card .icon {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            display: block;
+        }
+        .role-card h4 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+        }
+        .role-card ul {
+            list-style: none;
+            padding: 0;
+            text-align: left;
+        }
+        .role-card li {
+            margin-bottom: 8px;
+            opacity: 0.9;
+        }
+        .role-card li:before {
+            content: "✓ ";
+            color: #4CAF50;
+            font-weight: bold;
+        }
+        .start-button {
+            text-align: center;
+            margin-top: 50px;
+        }
+        .start-button button {
+            background: white;
+            color: #0078d7;
+            border: none;
+            padding: 15px 40px;
+            font-size: 1.2em;
+            font-weight: bold;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+        .start-button button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+        .test-credentials {
+            margin-bottom: 50px;
+            text-align: center;
+        }
+        .test-credentials h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+        }
+        .test-credentials p {
+            font-size: 1.1em;
+            margin-bottom: 30px;
+            opacity: 0.9;
+        }
+        .credentials-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        .credential-card {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 12px;
+            padding: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .credential-card h4 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #fff;
+        }
+        .credential-card p {
+            margin: 8px 0;
+            text-align: left;
+        }
+        .credential-card em {
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+        @media (max-width: 768px) {
+            .welcome-header h1 {
+                font-size: 2em;
+            }
+            .features-grid {
+                grid-template-columns: 1fr;
+            }
+            .roles-grid {
+                grid-template-columns: 1fr;
+            }
+            .credentials-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="welcome-container">
+    <div class="welcome-header">
+        <h1>🎓 Bienvenue dans PAW Attendance System</h1>
+        <p>Système de gestion de présence moderne et intuitif pour les établissements éducatifs</p>
+    </div>
+
+    <div class="features-grid">
+        <div class="feature-card">
+            <span class="icon">📊</span>
+            <h3>Gestion des Présences</h3>
+            <p>Suivi en temps réel des présences des étudiants avec marquage automatique et manuel des sessions.</p>
+        </div>
+        <div class="feature-card">
+            <span class="icon">👥</span>
+            <h3>Gestion des Étudiants</h3>
+            <p>Ajout, modification et organisation des étudiants par groupes et cours.</p>
+        </div>
+        <div class="feature-card">
+            <span class="icon">📈</span>
+            <h3>Rapports Détaillés</h3>
+            <p>Statistiques complètes et rapports exportables pour analyser les tendances de présence.</p>
+        </div>
+        <div class="feature-card">
+            <span class="icon">📝</span>
+            <h3>Justifications</h3>
+            <p>Système de gestion des absences avec soumission de justifications et validation.</p>
+        </div>
+        <div class="feature-card">
+            <span class="icon">🔄</span>
+            <h3>Import/Export</h3>
+            <p>Importation en masse des données via Excel et export des rapports.</p>
+        </div>
+        <div class="feature-card">
+            <span class="icon">📱</span>
+            <h3>Interface Responsive</h3>
+            <p>Accès optimisé sur tous les appareils : ordinateur, tablette et mobile.</p>
+        </div>
+    </div>
+
+    <div class="user-roles">
+        <h2>Rôles et Permissions</h2>
+        <div class="roles-grid">
+            <div class="role-card">
+                <span class="icon">👨‍💼</span>
+                <h4>Administrateur</h4>
+                <ul>
+                    <li>Gestion complète des utilisateurs</li>
+                    <li>Configuration du système</li>
+                    <li>Rapports globaux</li>
+                    <li>Import/Export des données</li>
+                </ul>
+            </div>
+            <div class="role-card">
+                <span class="icon">👨‍🏫</span>
+                <h4>Professeur</h4>
+                <ul>
+                    <li>Création de sessions de cours</li>
+                    <li>Marquage des présences</li>
+                    <li>Gestion des justifications</li>
+                    <li>Rapports par cours</li>
+                </ul>
+            </div>
+            <div class="role-card">
+                <span class="icon">👨‍🎓</span>
+                <h4>Étudiant</h4>
+                <ul>
+                    <li>Consultation des présences</li>
+                    <li>Soumission de justifications</li>
+                    <li>Suivi des cours</li>
+                    <li>Historique personnel</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="test-credentials">
+        <h2>Comptes de Test</h2>
+        <p>Utilisez ces comptes pour tester le système :</p>
+        <div class="credentials-grid">
+            <div class="credential-card">
+                <h4>Étudiant</h4>
+                <p><strong>Email:</strong> alice@example.com</p>
+                <p><strong>Mot de passe:</strong> password</p>
+                <p><em>(Première connexion - configuration requise)</em></p>
+            </div>
+            <div class="credential-card">
+                <h4>Professeur</h4>
+                <p><strong>Email:</strong> john@example.com</p>
+                <p><strong>Mot de passe:</strong> password</p>
+                <p><em>(Première connexion - configuration requise)</em></p>
+            </div>
+            <div class="credential-card">
+                <h4>Administrateur</h4>
+                <p><strong>Email:</strong> admin@example.com</p>
+                <p><strong>Mot de passe:</strong> password</p>
+                <p><em>(Première connexion - configuration requise)</em></p>
+            </div>
+        </div>
+        <p><small>Ces comptes existent dans la base de données via seed_test_users.sql</small></p>
+    </div>
+
+    <div class="start-button">
+        <button onclick="startUsingSystem()">Commencer à utiliser le système</button>
+    </div>
+</div>
+
+<script>
+function startUsingSystem() {
+    // Mark that user has seen the welcome page
+    localStorage.setItem('hasSeenWelcome', 'true');
+
+    // Redirect to login page
+    window.location.href = 'login.html';
+}
+</script>
+
+</body>
+</html>

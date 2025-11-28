@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Configuration du Profil — PAW Attendance System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+        .setup-card {
+            background: #fff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 500px;
+            text-align: center;
+        }
+        .setup-card h2 {
+            margin-bottom: 30px;
+            color: #0078d7;
+        }
+        .setup-card .info-display {
+            background: #f0f8ff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+            text-align: left;
+        }
+        .setup-card .info-display h3 {
+            margin-top: 0;
+            color: #0078d7;
+        }
+        .setup-card .info-display p {
+            margin: 5px 0;
+        }
+        .setup-card input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+            font-size: 16px;
+        }
+        .setup-card button {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            background: #0078d7;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            margin-top: 10px;
+        }
+        .setup-card button:hover {
+            background: #005bb5;
+        }
+        .setup-card button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        #msg {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 20px;
+        }
+        #msg.success {
+            color: #4BB543;
+        }
+        #msg.error {
+            color: #e74c3c;
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #0078d7;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="setup-card">
+    <h2>Configuration de votre Profil</h2>
+
+    <div class="info-display">
+        <h3>Informations actuelles :</h3>
+        <p><strong>Email:</strong> <span id="current-email"></span></p>
+        <p><strong>Rôle:</strong> <span id="current-role"></span></p>
+    </div>
+
+    <form id="setupForm">
+        <input type="text" id="name" placeholder="Votre nom complet" required>
+
+        <div id="group-field" style="display: none;">
+            <input type="text" id="group" placeholder="Votre groupe (ex: G1, G2)">
+        </div>
+
+        <button type="submit">Enregistrer et Continuer</button>
+    </form>
+
+    <div id="msg"></div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Get user info from session/localStorage or URL params
+    const urlParams = new URLSearchParams(window.location.search);
+    const role = urlParams.get('role') || 'student'; // default to student if not specified
+
+    $('#current-role').text(getRoleName(role));
+    $('#current-email').text(urlParams.get('email') || 'Non spécifié');
+
+    // Show group field only for students
+    if (role === 'student') {
+        $('#group-field').show();
+        $('#group').attr('required', true);
+    }
+
+    $('#setupForm').on('submit', function(e) {
+        e.preventDefault();
+
+        const name = $('#name').val().trim();
+        const group = $('#group').val().trim();
+
+        if (!name) {
+            $('#msg').text("Veuillez entrer votre nom.").removeClass().addClass('error');
+            return;
+        }
+
+        if (role === 'student' && !group) {
+            $('#msg').text("Veuillez entrer votre groupe.").removeClass().addClass('error');
+            return;
+        }
+
+        // Display information before saving
+        let infoText = `Nom: ${name}\nRôle: ${getRoleName(role)}\nEmail: ${$('#current-email').text()}`;
+        if (role === 'student') {
+            infoText += `\nGroupe: ${group}`;
+        }
+
+        if (!confirm(`Veuillez confirmer vos informations:\n\n${infoText}\n\nCes informations seront enregistrées dans la base de données.`)) {
+            return;
+        }
+
+        // Send setup request
+        $.ajax({
+            url: '../backend/setup_profile.php',
+            method: 'POST',
+            data: { name: name, group: group },
+            dataType: 'json',
+            success: function(response) {
+                if (response.success) {
+                    $('#msg').text("Profil configuré avec succès !").removeClass().addClass('success');
+                    // Redirect to appropriate home page
+                    setTimeout(function() {
+                        if (role === 'admin') window.location.href = 'admin/home.html';
+                        else if (role === 'professor') window.location.href = 'professor/home.html';
+                        else if (role === 'student') window.location.href = 'student/home.html';
+                    }, 1500);
+                } else {
+                    $('#msg').text(response.msg || "Erreur lors de la configuration.").removeClass().addClass('error');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Setup error:', xhr, status, error);
+                $('#msg').text("Erreur serveur, réessayez plus tard.").removeClass().addClass('error');
+            }
+        });
+    });
+});
+
+function getRoleName(role) {
+    switch(role) {
+        case 'admin': return 'Administrateur';
+        case 'professor': return 'Professeur';
+        case 'student': return 'Étudiant';
+        default: return role;
+    }
+}
+</script>
+
+</body>
+</html>

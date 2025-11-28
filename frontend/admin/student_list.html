@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin – Gestion des étudiants</title>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        table { border-collapse: collapse; width: 90%; margin-bottom: 20px; }
+        th, td { border: 1px solid #333; padding: 8px; text-align: center; }
+        th { background-color: #eee; }
+        input, button { padding: 5px; margin: 5px 0; }
+        .report-btn { 
+            padding: 10px 15px; 
+            background-color: #2980b9; 
+            color: white; 
+            border: none; 
+            border-radius: 4px; 
+            cursor: pointer;
+            font-weight: bold;
+        }
+        .highlight { background-color: #f0f8ff; }
+    </style>
+</head>
+<body>
+<?php include '../includes/navbar.php'; ?>
+
+    <!-- Import des étudiants -->
+    <form id="importForm" enctype="multipart/form-data">
+        <input type="file" name="file" required>
+        <button type="submit">Import Students</button>
+    </form>
+
+    <!-- Export des étudiants -->
+    <button id="exportStudentsBtn" class="report-btn">Export Students</button>
+
+    <hr>
+
+    <h3>Student List</h3>
+    <table id="students-table">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Email</th>
+                <th>Role</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <hr>
+
+    <h2>Export Attendance</h2>
+    <button id="exportAttendanceBtn" class="report-btn">Download Attendance Report (Excel)</button>
+</div>
+
+<script>
+// === Charger les étudiants via AJAX ===
+function loadStudents() {
+    ajaxGet('../../backend/admin_fetch_students.php', {}, data => {
+        const tbody = $('#students-table tbody');
+        tbody.empty();
+
+        if(!data?.length) {
+            tbody.append('<tr><td colspan="4">Aucun étudiant trouvé.</td></tr>');
+            return;
+        }
+
+        data.forEach(student => {
+            tbody.append(`
+                <tr class="student-row">
+                    <td>${student.id}</td>
+                    <td class="name">${student.name}</td>
+                    <td>${student.email}</td>
+                    <td>${student.role}</td>
+                </tr>
+            `);
+        });
+
+        activateRowEvents('#students-table .student-row');
+    }, () => {
+        showToast("Impossible de charger les étudiants.", false);
+    });
+}
+
+// === Import étudiants ===
+$('#importForm').submit(function(e){
+    e.preventDefault();
+    const formData = new FormData(this);
+    formData.append('action', 'import_students');
+
+    ajaxPost('../../backend/excel.php', formData, res => {
+        showToast(res || "Import terminé ✅");
+        loadStudents();
+    }, () => showToast("Erreur lors de l'import.", false));
+});
+
+// === Export étudiants ===
+$('#exportStudentsBtn').click(function(){
+    window.location.href = '../../backend/excel.php?action=export_students';
+});
+
+// === Export présences ===
+$('#exportAttendanceBtn').click(function(){
+    window.location.href = '../../backend/export_attendance.php';
+});
+
+// === Initialisation ===
+$(document).ready(function(){
+    loadStudents();
+});
+</script>
+
+</body>
+</html>

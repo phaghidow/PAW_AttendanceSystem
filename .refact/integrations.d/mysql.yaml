@@ -1,0 +1,12 @@
+mysql_binary_path: ''
+host: 127.0.0.1
+port: '3306'
+user: root
+password: $MYSQL_PASSWORD
+database: attendance_system
+available:
+  on_your_laptop: false
+  when_isolated: false
+confirmation:
+  ask_user: []
+  deny: []

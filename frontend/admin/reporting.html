@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Reporting — Admin</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        .card { padding: 20px; background: white; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin: 20px 0; }
+        canvas { max-width: 100%; height: 400px; }
+    </style>
+</head>
+<body>
+<?php include '../includes/navbar.php'; ?>
+<script src="../../js/main.js"></script>
+
+<div class="card">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <h2>Statistiques Globales</h2>
+        <div>
+            <a href="home.php" class="btn btn-secondary">← Retour au Dashboard</a>
+            <button id="refreshReports" class="btn btn-primary">🔄 Actualiser</button>
+            <a href="../../backend/reporting.php?export=pdf" class="btn btn-success" target="_blank">📄 Exporter PDF</a>
+        </div>
+    </div>
+    <canvas id="globalChart"></canvas>
+</div>
+
+<div class="card">
+    <h2>Présence par Cours</h2>
+    <canvas id="courseChart"></canvas>
+</div>
+
+<div class="card">
+    <h2>Top 5 Étudiants les plus Assidus</h2>
+    <canvas id="studentsChart"></canvas>
+</div>
+
+<script>
+$(document).ready(function(){
+    ajaxGet("../../backend/get_stats.php", {}, data => {
+        // 1) Global
+        new Chart(document.getElementById("globalChart"), {
+            type: "doughnut",
+            data: {
+                labels: ["Présents", "Absents", "Justifiés"],
+                datasets: [{
+                    data: [
+                        data.global.total_present,
+                        data.global.total_absent,
+                        data.global.total_justified
+                    ],
+                    backgroundColor: ["#2ecc71","#e74c3c","#f1c40f"]
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // 2) Stats par cours
+        new Chart(document.getElementById("courseChart"), {
+            type: "bar",
+            data: {
+                labels: data.courses.map(c => c.course),
+                datasets: [
+                    { label: "Présents", data: data.courses.map(c => c.present), backgroundColor: "#2ecc71" },
+                    { label: "Absents", data: data.courses.map(c => c.absent), backgroundColor: "#e74c3c" },
+                    { label: "Justifiés", data: data.courses.map(c => c.justified), backgroundColor: "#f1c40f" }
+                ]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        // 3) Top étudiants
+        new Chart(document.getElementById("studentsChart"), {
+            type: "bar",
+            data: {
+                labels: data.top_students.map(s => s.name),
+                datasets: [{
+                    label: "Présences",
+                    data: data.top_students.map(s => s.total_present),
+                    backgroundColor: "#3498db"
+                }]
+            },
+            options: { responsive: true, maintainAspectRatio: false }
+        });
+
+        }, () => {
+            showToast("Impossible de charger les statistiques globales ❌", false);
+        });
+    }
+});
+</script>
+
+</body>
+</html>

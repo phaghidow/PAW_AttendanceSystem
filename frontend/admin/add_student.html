@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Ajouter un étudiant</title>
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <link rel="stylesheet" href="../../css/style.css">
+    <style>
+        form { margin-top: 20px; }
+        label { display: block; margin-bottom: 10px; }
+        input { padding: 5px; width: 250px; }
+        button { padding: 8px 12px; margin-top: 10px; cursor: pointer; }
+    </style>
+</head>
+<body>
+<?php include '../includes/navbar.php'; ?>
+
+<h2>Ajouter un étudiant</h2>
+
+<form id="addStudentForm">
+    <label>ID: <input type="text" name="student_id" required></label>
+    <label>Nom: <input type="text" name="name" required></label>
+    <label>Groupe: <input type="text" name="group" required></label>
+    <button type="submit">Ajouter</button>
+</form>
+
+<script>
+$(document).ready(function(){
+    $('#addStudentForm').submit(function(e){
+        e.preventDefault();
+
+        const formData = $(this).serialize();
+        ajaxPost('../../backend/add_student.php', formData, res => {
+            showToast(res || "Étudiant ajouté ✅");
+            $('#addStudentForm')[0].reset();
+        }, () => {
+            showToast("Erreur lors de l'ajout de l'étudiant ❌", false);
+        });
+    });
+});
+</script>
+
+</body>
+</html>

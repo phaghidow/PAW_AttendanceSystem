@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestion des Justifications</title>
+    <link rel="stylesheet" href="../../css/style.css">
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <style>
+        .pending { color: orange; font-weight: bold; }
+        .accepted { color: green; font-weight: bold; }
+        .rejected { color: red; font-weight: bold; }
+
+        .btn-action {
+            padding: 6px 10px;
+            cursor: pointer;
+            border-radius: 6px;
+            border: none;
+            font-weight: bold;
+            margin-right: 5px;
+        }
+        .btn-accept { background: #2ecc71; color: white; }
+        .btn-reject { background: #e74c3c; color: white; }
+
+        .card { background: #fff; padding: 20px; border-radius: 8px; box-shadow: 0 2px 5px rgba(0,0,0,0.1); margin-bottom: 20px; }
+
+        #justifyTable { border-collapse: collapse; margin-top: 15px; width: 100%; overflow-x:auto; display:block; }
+        #justifyTable th, #justifyTable td { padding: 10px; border: 1px solid #ddd; text-align: left; }
+    </style>
+</head>
+<body>
+
+<div class="card">
+    <h1>Gestion des Justifications — Professeur</h1>
+    <h2>Justifications en attente</h2>
+
+    <table id="justifyTable">
+        <thead>
+            <tr>
+                <th>ID Justif.</th>
+                <th>ID Étudiant</th>
+                <th>Cours</th>
+                <th>Date Séance</th>
+                <th>Motif</th>
+                <th>Fichier</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td colspan="8" style="text-align: center;">Chargement des justifications...</td></tr>
+        </tbody>
+    </table>
+</div>
+
+<script>
+$(document).ready(function () {
+
+    function loadJustifications() {
+        ajaxGet("../../backend/get_justifications.php", {}, function(list){
+
+            let rows = "";
+
+            list.forEach(j => {
+                let actions = j.status === 'pending' ? 
+                    `<button class="btn-action btn-accept" data-id="${j.id}">Accepter</button>
+                     <button class="btn-action btn-reject" data-id="${j.id}">Refuser</button>` : 'Traité';
+                
+                rows += `<tr>
+                    <td>${j.id}</td>
+                    <td>${j.student_id}</td>
+                    <td>${j.course_id}</td>
+                    <td>${j.session_date || j.date || 'N/A'}</td>
+                    <td>${j.reason || 'N/A'}</td>
+                    <td>${j.file_path ? `<a href='../../data/justifications/${j.file_path}' target='_blank'>Voir</a>` : "N/A"}</td>
+                    <td class="${j.status}">${j.status.toUpperCase()}</td>
+                    <td>${actions}</td>
+                </tr>`;
+            });
+
+            $("#justifyTable tbody").html(rows);
+
+        }, function() {
+            showToast("Erreur lors du chargement des justifications ❌", false);
+        });
+    }
+
+    $(document).on("click", ".btn-accept, .btn-reject", function() {
+        const id = $(this).data("id");
+        const status = $(this).hasClass("btn-accept") ? "accepted" : "rejected";
+        const button = $(this);
+        button.prop("disabled", true);
+
+        $.post("../../backend/update_justification.php", { id: id, status: status }, function(res) {
+            try { res = typeof res === 'string' ? JSON.parse(res) : res; } catch(e){}
+
+            if(res.success || res.status === 'success') {
+                showToast(status === "accepted" ? "Justification acceptée ✅" : "Justification refusée ❌");
+                loadJustifications();
+            } else {
+                showToast(res.error || res.message || "Erreur inconnue", false);
+                button.prop("disabled", false);
+            }
+        });
+    });
+
+    loadJustifications();
+    setInterval(loadJustifications, 5000);
+});
+</script>
+
+</body>
+</html>

@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Connexion — PAW Attendance System</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: #f8fafc;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+        }
+        .login-card {
+            background: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+        .login-card h2 {
+            margin-bottom: 20px;
+            color: #0078d7;
+        }
+        .login-card input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+        .login-card button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: #0078d7;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+        .login-card button:hover {
+            background: #005bb5;
+        }
+        .login-card button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+        #msg {
+            margin-top: 15px;
+            font-weight: bold;
+            min-height: 20px;
+        }
+        #msg.success {
+            color: #4BB543;
+            animation: fadeIn 0.5s ease-in;
+        }
+        #msg.error {
+            color: #e74c3c;
+            animation: shake 0.5s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .loading {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #0078d7;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-right: 10px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <h2>Connexion</h2>
+    <form id="loginForm">
+        <input type="email" id="email" placeholder="Email" required>
+        <input type="password" id="password" placeholder="Mot de passe" required>
+        <button type="submit">Se connecter</button>
+    </form>
+    <div id="msg"></div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Check if user has seen welcome page
+    if (!localStorage.getItem('hasSeenWelcome')) {
+        window.location.href = 'welcome.html';
+        return;
+    }
+
+    $('#loginForm').on('submit', function(e) {
+        e.preventDefault();
+
+        const email = $('#email').val().trim();
+        const password = $('#password').val().trim();
+
+        if (!email || !password) {
+            $('#msg').text("Veuillez remplir tous les champs.").removeClass().addClass('error');
+            return;
+        }
+
+        console.log('Sending login request:', { email: email, password: password });
+        $.ajax({
+            url: '../backend/login.php',
+            method: 'POST',
+            data: { email: email, password: password },
+            dataType: 'json',
+            success: function(response) {
+                console.log('Login response:', response);
+                if (response.success) {
+                    $('#msg').text("Connexion réussie !").removeClass().addClass('success');
+                    // Check if first login
+                    if (response.first_login) {
+                        // Redirect to setup page with user info
+                        setTimeout(function() {
+                            window.location.href = 'setup.html?role=' + response.role + '&email=' + encodeURIComponent(email);
+                        }, 1000);
+                    } else {
+                        // Normal redirection selon le rôle
+                        setTimeout(function() {
+                            if (response.role === 'admin') window.location.href = 'admin/home.html';
+                            else if (response.role === 'professor') window.location.href = 'professor/home.html';
+                            else if (response.role === 'student') window.location.href = 'student/home.html';
+                        }, 1000);
+                    }
+                } else {
+                    $('#msg').text(response.message || "Email ou mot de passe incorrect").removeClass().addClass('error');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('Login error:', xhr, status, error);
+                $('#msg').text("Erreur serveur, réessayez plus tard.").removeClass().addClass('error');
+            }
+        });
+    });
+});
+</script>
+
+</body>
+</html>

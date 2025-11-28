@@ -1,0 +1,5 @@
+[
+    {"id":"S001","name":"Alice Dupont","email":"alice@univ.dz","role":"student"},
+    {"id":"S002","name":"Bob Martin","email":"bob@univ.dz","role":"student"},
+    {"id":"S003","name":"Charlie Ben","email":"charlie@univ.dz","role":"student"}
+]
