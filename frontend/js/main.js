@@ -117,7 +117,7 @@ window.Navigation = {
 
     getHomeUrl: function() {
         const role = this.getUserRole();
-        return role + '/home.html';
+        return role + '/home.php';
     },
 
     getUserRole: function() {
@@ -262,9 +262,9 @@ $("#loginForm").submit(function(e){
         if(!res?.success){ showToast(res?.msg || "Échec login", false); return; }
 
         switch(res.role){
-            case "admin": window.location = "./admin/home.html"; break;
-            case "professor": window.location = "./professor/home.html"; break;
-            case "student": window.location = "./student/home.html"; break;
+            case "admin": window.location = "./admin/home.php"; break;
+            case "professor": window.location = "./professor/home.php"; break;
+            case "student": window.location = "./student/home.php"; break;
             default: showToast("Rôle inconnu", false);
         }
     });

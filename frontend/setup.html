@@ -171,9 +171,9 @@ $(document).ready(function() {
                     $('#msg').text("Profil configuré avec succès !").removeClass().addClass('success');
                     // Redirect to appropriate home page
                     setTimeout(function() {
-                        if (role === 'admin') window.location.href = 'admin/home.html';
-                        else if (role === 'professor') window.location.href = 'professor/home.html';
-                        else if (role === 'student') window.location.href = 'student/home.html';
+                        if (role === 'admin') window.location.href = 'admin/home.php';
+                        else if (role === 'professor') window.location.href = 'professor/home.php';
+                        else if (role === 'student') window.location.href = 'student/home.php';
                     }, 1500);
                 } else {
                     $('#msg').text(response.msg || "Erreur lors de la configuration.").removeClass().addClass('error');

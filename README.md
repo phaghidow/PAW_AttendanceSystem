@@ -1,87 +1,137 @@
-# PAW_AttendanceSystem
+# PAW Attendance System
 
-Step 02 : DONE 
-		"Step 2: JavaScript Implementation
-1. Count the number of absences for each student.
-2. Count the number of participations for each student.
-3. Highlight the student’s row according to the number of absences:
- Green for fewer than 3 absences
- Yellow for 3 to 4 absences
- Red for 5 or more absences
-4. Display a message in the “Message” column summarizing attendance and 
-participation, such as:
- “Good attendance – Excellent participation”
- “Warning – attendance low – You need to participate more”
- “Excluded – too many absences – You need to participate more”"
+[![PHP](https://img.shields.io/badge/PHP-8.2-777BB4?logo=php&logoColor=white)](https://www.php.net/)
+[![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)](https://www.mysql.com/)
+[![jQuery](https://img.shields.io/badge/jQuery-3.7-0769AD?logo=jquery&logoColor=white)](https://jquery.com/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-Dim 09/11/2025 TD 04 : (avec groupe 04)
-Exo 02 : 
-Exercise 2
-1. Reuse the Add Student form from Tutorial 1.
-2. Add JavaScript validation to ensure:
- Student ID is not empty and contains only numbers.
- Last Name and First Name contain only letters.
- Email follows a valid format (e.g., name@example.com).
-3. Display an error message under each field if validation fails.
-4. Prevent the form from being submitted if there are validation errors
+Application web de gestion des presences, de sessions de cours, de justifications et de statistiques. Le projet propose des interfaces adaptees aux trois roles: **administrateur, professeur et etudiant**.
 
-JEUDI 27/11/2025 : (A La Maison)
-Reorganisations du dossier sur vscode
-Integration dans Github
-Debut du projet final
+Ce depot contient egalement les exercices des tutoriels PAW et un parcours final consolide sur la branche `main`.
 
-Project Title:
-Design and Implementation of a Web-Based Student Attendance Management System for 
-Algiers University
-Project Description:
-This project requires designing and implementing a web-based Attendance Management 
-System to streamline and automate student attendance tracking at Algiers University. 
-Traditional manual attendance methods are time-consuming, error-prone, and inefficient 
-for large classes. The proposed system will provide a digital platform for professors, 
-administrators, and students to record, access, and analyze attendance data in real time.
-Objectives:
-- Replace manual attendance procedures with a reliable digital system.
-- Provide role-based access for students, professors, and administrators.
-- Support automated analytics and reporting.
-- Allow secure submission and management of absence justifications.
-- Enable import/export of student lists compatible with Progres Excel format.
-Expected Deliverables (Design, Frontend, Backend)
-1. Design Deliverables
-- Figma prototype (mobile-first approach).
-- Database Design (ER diagram + schema + constraints).
-2. Frontend Deliverables
-- Use of jQuery.
-- Responsive/mobile-first design.
-Professor Pages: (3 pages minimum)
-1. Home page showing list of sessions per course
-2. Session page to mark attendance
-3. Attendance summary table (per group/per course)
-Student Pages (2 pages minimum)
-1. Home page with list of enrolled courses
-2. Attendance page per course (view status, submit justifications)
-Administrator Pages (3 pages minimum)
-1. Admin Home Page
-2. Statistics Page (charts)
-3. Student List Management Page
- Import/export student lists (Progres Excel format)
- Add/remove students
-3. Backend Deliverables
-PHP backend.
-Authentication + roles.
-Attendance session management.
-Justification workflow.
-Participation and behavior tracking.
-Reporting logic (attendance/participation).
-Import/export handling.
-Connection to MariaDB/MySQL
-Handling connection errors properly (try/catch, error logging)
-Data storage and CRUD operations for:
- Users (students, professors, administrators)
- Courses and groups
- Attendance sessions (create/open/close)
- Attendance records (insert/update)
- Justification requests (store request + file path)
-Technologies:
-Frontend: must include jQuery
-Backend: PHP
-Database: MariaDB/MySQL
+## Apercu du projet
+
+<p align="center">
+  <img src="docs/screenshots/welcome.png" alt="Apercu de PAW Attendance System: fonctionnalites, roles et acces de demonstration" width="100%">
+</p>
+
+<p align="center"><em>Une vue d'ensemble des fonctionnalites et des espaces administrateur, professeur et etudiant.</em></p>
+
+## Fonctionnalites
+
+- Authentification par email et mot de passe avec gestion des roles.
+- Creation et gestion des sessions de presence.
+- Marquage present, absent ou retard.
+- Suivi des cours, groupes et historiques d'absence.
+- Soumission, consultation et validation des justifications.
+- Statistiques globales et rapports par cours ou groupe.
+- Import/export Excel de listes d'etudiants.
+- Interface responsive pour ordinateur, tablette et mobile.
+- Jeu de donnees academiques fictives et realistes pour demonstration.
+
+## Pile technique
+
+- **Frontend:** HTML5, CSS3, JavaScript, jQuery
+- **Backend:** PHP 8
+- **Base de donnees:** MySQL / MariaDB
+- **Imports Excel:** PhpSpreadsheet
+- **Serveur local:** WAMP ou PHP CLI
+
+## Structure du projet
+
+```text
+PAW_AttendanceSystem/
+|-- backend/               Endpoints PHP, connexion DB et logique metier
+|-- frontend/              Interfaces administrateur, professeur et etudiant
+|-- database/setup.sql     Schema et donnees de demonstration
+|-- docs/screenshots/      Captures du portfolio
+|-- scripts/               Outils de demonstration et de capture
+|-- Tutoriel01/            Exercices du tutoriel 1
+|-- Tutoriel02/            Exercices du tutoriel 2
+|-- Tutoriel03/            Exercices du tutoriel 3
+|-- LesTDs                 Branche preservee pour les travaux diriges
+`-- vendor/                Dependances Composer
+```
+
+## Installation
+
+### 1. Prerequis
+
+- PHP 8.2 avec les extensions `pdo_mysql` et `mysqli`
+- MySQL 8 ou MariaDB 11
+- Composer
+- Git
+
+### 2. Installer les dependances
+
+```powershell
+composer install
+```
+
+### 3. Initialiser la base
+
+```powershell
+Get-Content .\database\setup.sql | mysql -u root -p
+```
+
+Le script recree la base `attendance_system`, ses tables et les donnees de demonstration. **Il supprime les tables et donnees existantes de cette base.**
+
+### 4. Configuration de la connexion
+
+Les parametres par defaut sont definis dans [backend/db_connect.php](backend/db_connect.php):
+
+```php
+$host = 'localhost';
+$db = 'attendance_system';
+$user = 'root';
+$pass = '';
+```
+
+Adaptez ces valeurs si votre installation utilise un autre utilisateur ou mot de passe.
+
+### 5. Lancer l'application
+
+```powershell
+php -S 127.0.0.1:8080 -t .
+```
+
+Ouvrez ensuite:
+
+- [Accueil](http://127.0.0.1:8080/frontend/welcome.html)
+- [Connexion](http://127.0.0.1:8080/frontend/login.html)
+
+## Comptes de demonstration
+
+Mot de passe commun: `password`
+
+| Role | Email |
+|---|---|
+| Administrateur | `admin@univ-alger.dz` |
+| Professeur | `karim.haddad@univ-alger.dz` |
+| Etudiant | `amine.boudiaf@etu.univ-alger.dz` |
+
+Les donnees sont fictives et creees pour une utilisation academique. Elles ne representent pas des personnes reelles.
+
+## Captures de portfolio
+
+Cette image d'accueil sert d'accroche au projet. Les captures des tableaux de bord seront ajoutees au README lorsque chaque interface sera suffisamment finalisee. Pour regenerer l'image principale lorsque le serveur local tourne:
+
+```powershell
+python -m pip install playwright
+python -m playwright install chromium
+python scripts/capture_showcase.py
+```
+
+## Organisation Git
+
+- `main`: branche principale contenant le projet final et les tutoriels.
+- `LesTDs`: branche preservee pour les travaux diriges.
+- `projet-final`: branche historique retiree apres fusion.
+
+## Licence
+
+Ce projet est distribue sous licence [MIT](LICENSE), adaptee a un usage academique ouvert. Vous pouvez reutiliser, modifier et partager le code en conservant l'avis de licence.
+
+## Auteur
+
+Projet realise dans le cadre du module PAW — L3 ISIL.

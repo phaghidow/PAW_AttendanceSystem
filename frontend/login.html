@@ -140,9 +140,9 @@ $(document).ready(function() {
                     } else {
                         // Normal redirection selon le rôle
                         setTimeout(function() {
-                            if (response.role === 'admin') window.location.href = 'admin/home.html';
-                            else if (response.role === 'professor') window.location.href = 'professor/home.html';
-                            else if (response.role === 'student') window.location.href = 'student/home.html';
+                            if (response.role === 'admin') window.location.href = 'admin/home.php';
+                            else if (response.role === 'professor') window.location.href = 'professor/home.php';
+                            else if (response.role === 'student') window.location.href = 'student/home.php';
                         }, 1000);
                     }
                 } else {
